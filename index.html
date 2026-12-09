@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#2563EB" />
+  <meta name="description" content="Telecaller Pro Web — Offline-first Telecalling & Sales CRM PWA" />
+  <title>Telecaller Pro Web</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/leads.css" />
+  <link rel="stylesheet" href="css/call.css" />
+  <link rel="stylesheet" href="css/pdf.css" />
+  <link rel="stylesheet" href="css/dark-mode.css" />
+  <!-- Third-party UMD libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" defer></script>
+</head>
+<body>
+  <div id="offlineBanner" class="offline-banner hidden" role="status">
+    <i class="fa-solid fa-wifi-slash"></i> ऑफ़लाइन मोड — डेटा सुरक्षित रूप से डिवाइस में सेव हो रहा है
+  </div>
+
+  <!-- AUTH / SETUP SCREEN -->
+  <section id="authScreen" class="auth-screen" aria-label="Authentication">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-logo"><i class="fa-solid fa-headset"></i></div>
+        <h1>Telecaller Pro Web</h1>
+        <p class="muted">Offline-First Smart CRM & Calling Suite</p>
+      </div>
+
+      <!-- Setup Wizard (First Time) -->
+      <div id="setupWizard" class="hidden">
+        <div class="wizard-progress">
+          <span id="wizardStepLabel">Step 1 / 5</span>
+          <div class="progress-bar"><div id="wizardProgressFill" class="progress-fill"></div></div>
+        </div>
+        <div id="wizardBody" class="wizard-body"></div>
+        <div class="wizard-actions">
+          <button type="button" id="wizardPrevBtn" class="btn btn-secondary hidden">← पिछला</button>
+          <button type="button" id="wizardNextBtn" class="btn btn-primary">आगे बढ़ें →</button>
+        </div>
+      </div>
+
+      <!-- PIN Login Keypad -->
+      <div id="pinLoginBox" class="hidden">
+        <p id="welcomeUserText" class="welcome-text">नमस्ते! अपना 4-अंकों का PIN डालें</p>
+        <div class="pin-dots" id="pinDots" aria-label="PIN display">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <p id="pinErrorMsg" class="error-text" role="alert"></p>
+        <div class="keypad" id="pinKeypad">
+          <button type="button" data-key="1">1</button>
+          <button type="button" data-key="2">2</button>
+          <button type="button" data-key="3">3</button>
+          <button type="button" data-key="4">4</button>
+          <button type="button" data-key="5">5</button>
+          <button type="button" data-key="6">6</button>
+          <button type="button" data-key="7">7</button>
+          <button type="button" data-key="8">8</button>
+          <button type="button" data-key="9">9</button>
+          <button type="button" data-key="clear" class="key-fn">C</button>
+          <button type="button" data-key="0">0</button>
+          <button type="button" data-key="back" class="key-fn"><i class="fa-solid fa-delete-left"></i></button>
+        </div>
+        <button type="button" id="forgotPinBtn" class="btn-link">PIN भूल गए? (Security Question)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Top App Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" id="drawerToggleBtn" class="icon-btn" aria-label="Open Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="topbar-title">
+          <span class="app-name">Telecaller Pro</span>
+          <button type="button" id="activeRegisterBadge" class="reg-pill" title="Register बदलें">Register A</button>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button type="button" id="installPwaBtn" class="btn btn-sm btn-success hidden">
+          <i class="fa-solid fa-download"></i> Install
+        </button>
+        <button type="button" id="profileShiftBtn" class="btn btn-sm btn-ghost" title="Shift Profile">
+          <i class="fa-solid fa-sun"></i> <span id="activeProfileLabel">Default</span>
+        </button>
+        <button type="button" id="quickImportBtn" class="icon-btn" title="Contacts / Excel Import">
+          <i class="fa-solid fa-file-import"></i>
+        </button>
+        <button type="button" id="darkModeToggleBtn" class="icon-btn" title="Dark Mode">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Side Drawer -->
+    <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+    <aside id="sideDrawer" class="side-drawer" aria-label="Navigation Drawer">
+      <div class="drawer-header">
+        <div class="drawer-user">
+          <div class="avatar-circle" id="drawerUserAvatar">T</div>
+          <div>
+            <strong id="drawerUserName">Telecaller</strong>
+            <small id="drawerUserPhone" class="muted"></small>
+          </div>
+        </div>
+        <button type="button" id="closeDrawerBtn" class="icon-btn" aria-label="Close Menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-section-head">
+          <span>📒 REGISTERS</span>
+          <button type="button" id="addRegisterBtn" class="btn btn-xs btn-primary">＋ New</button>
+        </div>
+        <div id="drawerRegisterList" class="drawer-list"></div>
+      </div>
+
+      <nav class="drawer-nav">
+        <button type="button" class="drawer-item" data-drawer-action="history">
+          <i class="fa-solid fa-book"></i> <span>📓 All History</span>
+        </button>
+        <button type="button" class="drawer-item" data-drawer-action="pdf">
+          <i class="fa-solid fa-file-pdf"></i> <span>📄 PDF Reports (18)</span>
+        </button>
+        <button type="button" class="drawer-item" data-drawer-action="tools">
+          <i class="fa-solid fa-toolbox"></i> <span>🎯 Tools (20)</span>
+        </button>
+        <button type="button" class="drawer-item" data-drawer-action="contacts">
+          <i class="fa-solid fa-address-book"></i> <span>📥 Import Contacts / Excel</span>
+        </button>
+        <button type="button" class="drawer-item" data-drawer-action="backup">
+          <i class="fa-solid fa-cloud-arrow-up"></i> <span>💾 Backup & Restore</span>
+        </button>
+        <button type="button" class="drawer-item" data-drawer-action="trash">
+          <i class="fa-solid fa-trash-can"></i> <span>🗑 Trash</span> <span id="trashCountBadge" class="badge">0</span>
+        </button>
+        <button type="button" class="drawer-item danger" data-drawer-action="lock">
+          <i class="fa-solid fa-lock"></i> <span>🔐 Lock App</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Content Views -->
+    <main id="mainContent" class="main-content">
+      <section id="view-leads" class="view-section active"></section>
+      <section id="view-kanban" class="view-section hidden"></section>
+      <section id="view-calendar" class="view-section hidden"></section>
+      <section id="view-reports" class="view-section hidden"></section>
+      <section id="view-settings" class="view-section hidden"></section>
+      <section id="view-subpage" class="view-section hidden"></section>
+    </main>
+
+    <!-- Floating Action Button -->
+    <button type="button" id="fabNewLead" class="fab" aria-label="Add New Lead">
+      <i class="fa-solid fa-plus"></i> <span>New Lead</span>
+    </button>
+
+    <!-- Bottom Navigation (5 Tabs) -->
+    <nav id="bottomNav" class="bottom-nav" aria-label="Bottom Navigation"></nav>
+  </div>
+
+  <!-- Floating Call Bubbles Container -->
+  <div id="floatingBubblesContainer" class="floating-bubbles-container"></div>
+
+  <!-- Universal Modal Host -->
+  <div id="modalHost" class="modal-host hidden" role="dialog" aria-modal="true"></div>
+
+  <!-- Context Menu for Dynamic Buttons / Rows -->
+  <div id="contextMenuHost" class="context-menu hidden" role="menu"></div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
