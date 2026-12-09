@@ -1,0 +1,16 @@
+body.dark-mode {
+  --surface: #0B1220;
+  --card: #131C31;
+  --text: #F1F5F9;
+  --text-muted: #94A3B8;
+  --border: #1E293B;
+  --primary-soft: rgba(59, 130, 246, 0.18);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+body.dark-mode .input,
+body.dark-mode .select,
+body.dark-mode .textarea {
+  background: #0F172A;
+  color: #F1F5F9;
+  border-color: #334155;
+}
