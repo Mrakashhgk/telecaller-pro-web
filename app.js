@@ -1,20 +1,20 @@
-import { initAppState, state, reloadLeads } from './state.js';
-import { initAuth, lockApp } from './auth.js';
-import { getButtonsForScreen, bindDynamicButton } from './master/buttons.js';
-import { renderRegisterDrawer, openCreateRegisterDialog } from './master/registers.js';
-import { renderLeadsView } from './modules/leads.js';
-import { openLeadEditModal } from './modules/leadEdit.js';
-import { renderKanbanView } from './modules/kanban.js';
-import { renderCalendarView } from './modules/calendar.js';
-import { renderReportsView } from './modules/reports.js';
-import { renderPdfReportsSubpage } from './modules/pdfReports.js';
-import { renderToolsSubpage } from './modules/tools.js';
-import { renderContactsSubpage } from './modules/contacts.js';
-import { renderBackupSubpage } from './modules/backup.js';
-import { renderTrashSubpage, purgeExpiredTrash } from './modules/trash.js';
-import { renderSettingsView } from './modules/settings.js';
-import { db } from './db.js';
-import { showToast, escapeHTML } from './utils/helpers.js';
+import { initAppState, state, reloadLeads } from 'state.js';
+import { initAuth, lockApp } from 'auth.js';
+import { getButtonsForScreen, bindDynamicButton } from 'buttons.js';
+import { renderRegisterDrawer, openCreateRegisterDialog } from 'registers.js';
+import { renderLeadsView } from 'leads.js';
+import { openLeadEditModal } from 'leadEdit.js';
+import { renderKanbanView } from 'kanban.js';
+import { renderCalendarView } from 'calendar.js';
+import { renderReportsView } from 'reports.js';
+import { renderPdfReportsSubpage } from 'pdfReports.js';
+import { renderToolsSubpage } from 'tools.js';
+import { renderContactsSubpage } from 'contacts.js';
+import { renderBackupSubpage } from 'backup.js';
+import { renderTrashSubpage, purgeExpiredTrash } from 'trash.js';
+import { renderSettingsView } from 'settings.js';
+import { db } from 'db.js';
+import { showToast, escapeHTML } from 'helpers.js';
 
 // Global Error Capture
 window.addEventListener('error', (e) => {
